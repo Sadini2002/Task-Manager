@@ -1,11 +1,14 @@
 import express from "express";
 import cors from "cors";
-import type { Task } from "./models/Task.js"; // ✅ add .js
+import { Task } from "./models/Task";
 
 const app = express();
+
+// middleware
 app.use(cors());
 app.use(express.json());
 
+// in-memory data
 let tasks: Task[] = [];
 
 // GET all tasks
@@ -28,7 +31,9 @@ app.post("/tasks", (req, res) => {
 // DELETE task
 app.delete("/tasks/:id", (req, res) => {
   const id = Number(req.params.id);
+
   tasks = tasks.filter((task) => task.id !== id);
+
   res.json({ message: "Deleted" });
 });
 
@@ -37,12 +42,15 @@ app.put("/tasks/:id", (req, res) => {
   const id = Number(req.params.id);
 
   tasks = tasks.map((task) =>
-    task.id === id ? { ...task, completed: !task.completed } : task
+    task.id === id
+      ? { ...task, completed: !task.completed }
+      : task
   );
 
   res.json({ message: "Updated" });
 });
 
+// start server
 app.listen(5000, () => {
   console.log("Server running on http://localhost:5000");
 });
